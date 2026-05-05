@@ -1,0 +1,29 @@
+# ENV / SECRETS
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Netlify local
+.netlify/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / system files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+
+# Temp files
+tmp/
+temp/
