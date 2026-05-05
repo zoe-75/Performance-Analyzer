@@ -1,12 +1,11 @@
 import React, { Suspense, useEffect, useState } from "react";
 import netlifyIdentity from "netlify-identity-widget";
 
-const Charts = React.lazy(() => import("./components/Charts"));
+const Charts = React.lazy(() => import("./Charts"));
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
-  faChartBar,
   faCircleCheck,
   faFilePdf,
   faFlask,
