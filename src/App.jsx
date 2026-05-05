@@ -1,16 +1,8 @@
-import { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import netlifyIdentity from "netlify-identity-widget";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  LabelList,
-  Cell
-} from "recharts";
+
+const Charts = React.lazy(() => import("./components/Charts"));
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
@@ -37,20 +29,11 @@ const titleCase = (name) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(" ");
 
-const sheetName = (name) => titleCase(name).toUpperCase();
+// const sheetName = (name) => titleCase(name).toUpperCase();
 
-const chartName = (name, maxLength = 23) => {
-  // Split name into parts and keep only first and last name
-  const parts = sheetName(name).split(/\s+/);
-  const displayName = parts.length > 2 
-    ? `${parts[0]} ${parts[parts.length - 1]}` 
-    : parts.join(" ");
-  
-  // Apply horizontal truncation if still too long
-  return displayName.length > maxLength ? `${displayName.slice(0, maxLength - 2)}...` : displayName;
-};
+ 
 
-const formatRate = (value) => `${Number(value).toFixed(2)}%`;
+// const formatRate = (value) => `${Number(value).toFixed(2)}%`;
 
 const IconLabel = ({ icon, children, color = "currentColor" }) => (
   <span className="icon-label">
@@ -59,22 +42,22 @@ const IconLabel = ({ icon, children, color = "currentColor" }) => (
   </span>
 );
 
-const useIsMobileChart = () => {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 700px)").matches : false
-  );
+// const useIsMobileChart = () => {
+//   const [isMobile, setIsMobile] = useState(() =>
+//     typeof window !== "undefined" ? window.matchMedia("(max-width: 700px)").matches : false
+//   );
 
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 700px)");
-    const update = () => setIsMobile(query.matches);
+//   useEffect(() => {
+//     const query = window.matchMedia("(max-width: 700px)");
+//     const update = () => setIsMobile(query.matches);
 
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+//     update();
+//     query.addEventListener("change", update);
+//     return () => query.removeEventListener("change", update);
+//   }, []);
 
-  return isMobile;
-};
+//   return isMobile;
+// };
 
 const SummaryItem = ({ icon, label, value, sub }) => (
   <div className="summary-item">
@@ -89,133 +72,37 @@ const SummaryItem = ({ icon, label, value, sub }) => (
   </div>
 );
 
-const SheetTable = ({ title, data, rateKey, threshold }) => (
-  <section className="sheet-card">
-    <table className="sheet-table">
-      <colgroup>
-        <col className="sheet-name-col" />
-        <col className="sheet-rate-col" />
-      </colgroup>
-      <thead>
-        <tr>
-          <th>BRMS</th>
-          <th>{title}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((brm, index) => {
-          const rate = brm[rateKey];
-          const good = rate >= threshold;
+// const SheetTable = ({ title, data, rateKey, threshold }) => (
+//   <section className="sheet-card">
+//     <table className="sheet-table">
+//       <colgroup>
+//         <col className="sheet-name-col" />
+//         <col className="sheet-rate-col" />
+//       </colgroup>
+//       <thead>
+//         <tr>
+//           <th>BRMS</th>
+//           <th>{title}</th>
+//         </tr>
+//       </thead>
+//       <tbody>
+//         {data.map((brm, index) => {
+//           const rate = brm[rateKey];
+//           const good = rate >= threshold;
 
-          return (
-            <tr className={good ? "row-good" : "row-bad"} key={`${rateKey}-${brm.name}-${index}`}>
-              <td>{sheetName(brm.name)}</td>
-              <td>{formatRate(rate)}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </section>
-);
+//           return (
+//             <tr className={good ? "row-good" : "row-bad"} key={`${rateKey}-${brm.name}-${index}`}>
+//               <td>{sheetName(brm.name)}</td>
+//               <td>{formatRate(rate)}</td>
+//             </tr>
+//           );
+//         })}
+//       </tbody>
+//     </table>
+//   </section>
+// );
 
-const SheetChart = ({ title, xLabel, data, rateKey }) => {
-  const isMobile = useIsMobileChart();
-  const rowPitch = isMobile ? 24 : 22;
-  const verticalChrome = isMobile ? 98 : 108;
-  const minChartHeight = isMobile ? 380 : 430;
-  const height = Math.max(minChartHeight, data.length * rowPitch + verticalChrome);
-  const axisWidth = isMobile ? 113 : 172;
-  const leftMargin = isMobile ? 0 : 7;
-  const rightMargin = isMobile ? 48 : 70;
-  const tickFont = isMobile ? 9.5 : 11;
-  const barSize = isMobile ? 11 : 10;
 
-  return (
-    <section className="chart-card">
-      <div className="chart-title">{title}</div>
-      <div className="chart-wrap" style={{ height }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            layout="vertical"
-            margin={{ left: leftMargin, right: rightMargin, top: 10, bottom: 36 }}
-            barCategoryGap={isMobile ? "10%" : "11%"}
-            className="metric-chart"
-          >
-            <CartesianGrid stroke="#d8d8d8" horizontal={false} />
-            <XAxis
-              type="number"
-              domain={[0, 100]}
-              ticks={[0, 50, 100]}
-              tickFormatter={formatRate}
-              tick={{ fontSize: isMobile ? 9.5 : 11, fill: "#111" }}
-              axisLine={{ stroke: "#bfbfbf" }}
-              tickLine={{ stroke: "#bfbfbf" }}
-              label={{
-                value: xLabel,
-                position: "insideBottomRight",
-                offset: -24,
-                fill: "#111",
-                fontSize: isMobile ? 9.5 : 11
-              }}
-            />
-            <YAxis
-              type="category"
-              dataKey="name"
-              interval={0}
-              tickFormatter={(name) => chartName(name, isMobile ? 16 : 23)}
-              tick={{
-                fontSize: tickFont,
-                fill: "#111",
-                fontWeight: 600,
-                dominantBaseline: "middle"
-              }}
-              axisLine={{ stroke: "#bfbfbf" }}
-              tickLine={false}
-              label={
-                isMobile
-                  ? undefined
-                  : {
-                      value: "BRMs",
-                      angle: -90,
-                      position: "insideLeft",
-                      fill: "#111",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      offset: -10
-                    }
-              }
-              width={axisWidth}
-            />
-            <Tooltip
-              formatter={(value) => [formatRate(value), xLabel]}
-              labelFormatter={sheetName}
-              contentStyle={{
-                background: "#fff",
-                border: "1px solid #c8c8c8",
-                borderRadius: 0,
-                color: "#111",
-                fontSize: 12
-              }}
-            />
-            <Bar dataKey={rateKey} fill="#4285f4" radius={[0, 2, 2, 0]} barSize={barSize}>
-              <LabelList
-                dataKey={rateKey}
-                position="right"
-                formatter={formatRate}
-                style={{ fill: "#111", fontSize: isMobile ? 9.5 : 11, fontWeight: 600 }}
-              />
-              {data.map((entry, index) => (
-                <Cell key={`${entry.name}-${index}`} fill="#4285f4" />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </section>
-  );
-};
 
 export default function App() {
   const [user, setUser] = useState(() => netlifyIdentity.currentUser());
@@ -498,18 +385,23 @@ export default function App() {
             </section>
 
             <section className="chart-grid">
-              <SheetChart
-                title="BO RETENTION RATE vs. BRMS"
-                xLabel="BO RETENTION RATE"
-                data={data.sortedByBO}
-                rateKey="boRetentionRate"
-              />
-              <SheetChart
-                title="TERMINAL ACTIVITY RATE vs. BRMS"
-                xLabel="TERMINAL ACTIVITY RATE"
-                data={data.sortedByTA}
-                rateKey="terminalActivityRate"
-              />
+              <Suspense fallback={<div>Loading charts...</div>}>
+                <Charts
+                  title="BO RETENTION RATE vs. BRMS"
+                  xLabel="BO RETENTION RATE"
+                  data={data.sortedByBO}
+                  rateKey="boRetentionRate"
+                />
+              </Suspense>
+
+              <Suspense fallback={<div>Loading charts...</div>}>
+                <Charts
+                  title="TERMINAL ACTIVITY RATE vs. BRMS"
+                  xLabel="TERMINAL ACTIVITY RATE"
+                  data={data.sortedByTA}
+                  rateKey="terminalActivityRate"
+                />
+              </Suspense>
             </section>
           </main>
         )}
