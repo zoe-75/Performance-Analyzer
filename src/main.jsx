@@ -4,7 +4,9 @@ import netlifyIdentity from "netlify-identity-widget";
 import App from "./App.jsx";
 import "./styles.css";
 
-netlifyIdentity.init();
+if (typeof window !== "undefined") {
+  window.netlifyIdentity?.init();
+}
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

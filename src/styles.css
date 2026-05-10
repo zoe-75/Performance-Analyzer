@@ -13,11 +13,85 @@ input {
 }
 
 .app-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
   min-height: 100vh;
   padding: 20px 16px 48px;
   background: #060d1a;
   color: #e2e8f0;
-  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+.app-footer {
+  margin-top: auto;
+  padding: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: #969fac;
+  border-top: 1px solid #1a2744;
+  background: #060d1a;
+}
+
+@media (max-width: 600px) {
+  .footer {
+    font-size: 11px;
+    padding: 12px 8px;
+  }
+}
+
+
+.whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+
+  padding: 8px 14px;
+  border-radius: 10px;
+
+  background: #1a9648;
+  color: white;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-decoration: none; /* removes underline */
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.whatsapp-btn:hover {
+  background: #198f48;
+  transform: translateY(-1px);
+}
+
+.whatsapp-btn:active {
+  transform: translateY(0);
+}
+
+.auth-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primary-button {
+  width: 100%;
+  padding: 12px 16px;
+}
+
+.reset-button {
+  width: fit-content;
+  padding: 6px 10px;
+  font-size: 13px;
+  align-self: flex-start; /* prevents stretching in flex layouts */
 }
 
 .app-shell.report-mode {
@@ -30,6 +104,9 @@ input {
 .app-frame {
   width: min(700px, 100%);
   margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .report-frame {
@@ -64,9 +141,11 @@ input {
   height: 38px;
   border-radius: 10px;
   display: flex;
+  font-weight: 600;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  font-size: 1.2rem;
   color: #fff;
   background: linear-gradient(135deg, #0052cc, #0096ff);
 }
@@ -130,6 +209,7 @@ input {
   padding: 46px 24px;
   text-align: center;
   margin-bottom: 18px;
+  margin-top: 18px;
   cursor: pointer;
 }
 
@@ -192,6 +272,8 @@ input {
   padding: 14px 18px;
   border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 12px;
+  text-align: center;
+  line-height: 20px;
   color: #fca5a5;
   background: rgba(239, 68, 68, 0.1);
   font-size: 13px;
@@ -226,6 +308,7 @@ input {
 .report-view {
   display: grid;
   gap: 9px;
+  margin-top: 1rem;
 }
 
 .summary-strip {
@@ -365,6 +448,7 @@ input {
   background: #fff;
   border: 1px solid #1a2744;
   border-radius: 8px;
+  margin-bottom: 2rem;
 }
 
 .chart-title {
@@ -517,3 +601,6 @@ input {
     font-size: 23px;
   }
 }
+
+
+ 
